@@ -1,0 +1,16 @@
+module.exports=async(p,snap)=>{
+ const wait=ms=>p.waitForTimeout(ms)
+ await p.click('#controls');await snap('keys');await p.click('#back')
+ await p.click('#config');await snap('options');await p.click('#back')
+ await p.click('#start')
+ await wait(950);await snap('intro');await p.keyboard.press('Space');await wait(920);console.log('lock',await p.evaluate(()=>document.pointerLockElement?.id))
+ await snap('live')
+ await p.mouse.down();await wait(920);await p.mouse.up();await snap('fire')
+ await p.keyboard.press('2');await wait(600);await snap('shotgun')
+ await p.mouse.down({button:'right'});await wait(540);await snap('aim');await p.mouse.up({button:'right'})
+ await p.keyboard.down('w');await wait(660);await p.keyboard.up('w')
+ await p.keyboard.press('p');await wait(260);await snap('pause')
+ await p.click('#start');await wait(650)
+ await snap('resumed');await p.keyboard.press('p');await p.click('#home')
+ console.log('home',await p.isVisible('#title'))
+}

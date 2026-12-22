@@ -1,0 +1,401 @@
+[
+ {
+  "name": "NÖBETÇİ",
+  "text": "Batı rıhtımını boşaltın. Son tekne kalkıyor. Tekrar ediyorum, son tekne.",
+  "cinema": true,
+  "file": "tr-00.mp3",
+  "seconds": 4.109
+ },
+ {
+  "name": "DERYA",
+  "text": "Ece, beni duyuyorsan… Hastanenin altında on iki kişiyle kaldım. Su yükseliyor.",
+  "cinema": true,
+  "file": "tr-01.mp3",
+  "seconds": 5.15
+ },
+ {
+  "name": "ECE",
+  "text": "Deniz, bu kardeşim. Onu almadan gitmem. Şu tekneyle karşı kıyıya geçebiliriz.",
+  "cinema": true,
+  "file": "tr-02.mp3",
+  "seconds": 5.14
+ },
+ {
+  "name": "BORA",
+  "text": "O sarı jeneratör kapının elektriğini besliyor.",
+  "cinema": false,
+  "file": "tr-03.mp3",
+  "seconds": 2.437
+ },
+ {
+  "name": "BORA",
+  "text": "Motorun sesini duydular. Arkana bak!",
+  "cinema": false,
+  "file": "tr-04.mp3",
+  "seconds": 2.522
+ },
+ {
+  "name": "ECE",
+  "text": "Yol açık. Teknenin kaptanını telsizden ara.",
+  "cinema": false,
+  "file": "tr-05.mp3",
+  "seconds": 3.356
+ },
+ {
+  "name": "KAPTAN",
+  "text": "Karşıya bir sefer daha yaparım. İskeleyi temiz tutun!",
+  "cinema": false,
+  "file": "tr-06.mp3",
+  "seconds": 2.879
+ },
+ {
+  "name": "KAPTAN",
+  "text": "Rampa indi. Hepiniz gemiye!",
+  "cinema": false,
+  "file": "tr-07.mp3",
+  "seconds": 1.897
+ },
+ {
+  "name": "ECE",
+  "text": "Derya’nın sesi kesildi. Son konumu Kıyı Hastanesi.",
+  "cinema": false,
+  "file": "tr-08.mp3",
+  "seconds": 3.585
+ },
+ {
+  "name": "BORA",
+  "text": "O bina su alırsa tek çıkış eski servis tüneli.",
+  "cinema": false,
+  "file": "tr-09.mp3",
+  "seconds": 2.634
+ },
+ {
+  "name": "KAPTAN",
+  "text": "Denizde enkaz var. Vardiya feribotu kayalıklara oturmuş.",
+  "cinema": false,
+  "file": "tr-10.mp3",
+  "seconds": 3.472
+ },
+ {
+  "name": "ECE",
+  "text": "Gemiden kurtarılanları Derya’nın nöbetine getirmişlerdi.",
+  "cinema": false,
+  "file": "tr-11.mp3",
+  "seconds": 3.455
+ },
+ {
+  "name": "KAPTAN",
+  "text": "Buraya kadar. Hastane yolu çöktü. Rıhtım İstasyonu’ndan geçin.",
+  "cinema": true,
+  "file": "tr-12.mp3",
+  "seconds": 3.849
+ },
+ {
+  "name": "BORA",
+  "text": "Bu hatta yirmi yıl çalıştım. Sinyal dolabı sağlam ama sigortayı sökmüşler.",
+  "cinema": true,
+  "file": "tr-13.mp3",
+  "seconds": 4.108
+ },
+ {
+  "name": "ECE",
+  "text": "Derya eskiden bu peronda beni beklerdi. Şimdi sıra bende.",
+  "cinema": true,
+  "file": "tr-14.mp3",
+  "seconds": 4.191
+ },
+ {
+  "name": "BORA",
+  "text": "Yedek sigorta perondaki bakım kutusunda.",
+  "cinema": false,
+  "file": "tr-15.mp3",
+  "seconds": 2.297
+ },
+ {
+  "name": "BORA",
+  "text": "Tam uyacak. Sinyal dolabı sol tarafta.",
+  "cinema": false,
+  "file": "tr-16.mp3",
+  "seconds": 2.493
+ },
+ {
+  "name": "BORA",
+  "text": "Kapı açıldı. İki makası da elle çevireceğiz.",
+  "cinema": false,
+  "file": "tr-17.mp3",
+  "seconds": 2.709
+ },
+ {
+  "name": "ECE",
+  "text": "Rayların öbür tarafında bir kol daha var.",
+  "cinema": false,
+  "file": "tr-18.mp3",
+  "seconds": 2.709
+ },
+ {
+  "name": "DERYA",
+  "text": "İstasyonun hoparlörlerini duyuyoruz. Bize ses verin!",
+  "cinema": false,
+  "file": "tr-19.mp3",
+  "seconds": 3.643
+ },
+ {
+  "name": "ECE",
+  "text": "Derya, grubu sığınağın üst katına çıkar. Yanınıza geliyoruz.",
+  "cinema": false,
+  "file": "tr-20.mp3",
+  "seconds": 4.329
+ },
+ {
+  "name": "DERYA",
+  "text": "Tahliye odasındaki turuncu kutuyu alın. İçinde koyun kaydı var!",
+  "cinema": false,
+  "file": "tr-21.mp3",
+  "seconds": 3.822
+ },
+ {
+  "name": "DERYA",
+  "text": "Sizi duyduk. Hepimiz yukarı çıktık.",
+  "cinema": false,
+  "file": "tr-22.mp3",
+  "seconds": 2.794
+ },
+ {
+  "name": "DERYA",
+  "text": "Kaptan sayıklıyordu. “Kaydı ışığa götürün” diyordu.",
+  "cinema": false,
+  "file": "tr-23.mp3",
+  "seconds": 3.433
+ },
+ {
+  "name": "ECE",
+  "text": "Derya? Kapının arkasındayız. Açabiliyor musun?",
+  "cinema": true,
+  "file": "tr-24.mp3",
+  "seconds": 3.711
+ },
+ {
+  "name": "DERYA",
+  "text": "Tünel su doldu. Kayalıklardaki servis çıkışına gidiyoruz. Buraya inmeyin.",
+  "cinema": true,
+  "file": "tr-25.mp3",
+  "seconds": 5.158
+ },
+ {
+  "name": "BORA",
+  "text": "Fırtınada o koya girebilen tek gemi Vardiya’ydı. Kara kutusunu buraya getirmişler.",
+  "cinema": true,
+  "file": "tr-26.mp3",
+  "seconds": 4.457
+ },
+ {
+  "name": "ECE",
+  "text": "Danışmada bir personel kartı olmalı.",
+  "cinema": false,
+  "file": "tr-27.mp3",
+  "seconds": 2.625
+ },
+ {
+  "name": "BORA",
+  "text": "Kart okuyucu kanadın sonunda.",
+  "cinema": false,
+  "file": "tr-28.mp3",
+  "seconds": 1.737
+ },
+ {
+  "name": "ECE",
+  "text": "Tahliye odası sağda. Turuncu kayıt cihazını ara.",
+  "cinema": false,
+  "file": "tr-29.mp3",
+  "seconds": 3.224
+ },
+ {
+  "name": "KAYIT",
+  "text": "Kuzey kayalıklarında dar bir geçit var. Feneri görmeden yaklaşmayın.",
+  "cinema": false,
+  "file": "tr-30.mp3",
+  "seconds": 3.773
+ },
+ {
+  "name": "BORA",
+  "text": "Manyetik kilit çözülüyor. Ameliyathaneyi tutun.",
+  "cinema": false,
+  "file": "tr-31.mp3",
+  "seconds": 2.627
+ },
+ {
+  "name": "ECE",
+  "text": "Geçidin rotası elimizde. Sahil güvenliğe iletmeliyiz.",
+  "cinema": false,
+  "file": "tr-32.mp3",
+  "seconds": 3.765
+ },
+ {
+  "name": "BORA",
+  "text": "Vardiya’nın rotası… Şu kayaların arasında bir geçit varmış.",
+  "cinema": false,
+  "file": "tr-33.mp3",
+  "seconds": 3.279
+ },
+ {
+  "name": "DERYA",
+  "text": "Tünelin ucunda denizi görüyorum! Ama burası çıkmaz.",
+  "cinema": false,
+  "file": "tr-34.mp3",
+  "seconds": 3.482
+ },
+ {
+  "name": "ECE",
+  "text": "Birlikte kalın. Biz yukarıdan size yol göstereceğiz.",
+  "cinema": false,
+  "file": "tr-35.mp3",
+  "seconds": 3.548
+ },
+ {
+  "name": "SAHİL GÜVENLİK",
+  "text": "Helikopter sizi alacak. Koydaki gruba ancak denizden ulaşabiliriz.",
+  "cinema": true,
+  "file": "tr-36.mp3",
+  "seconds": 4.558
+ },
+ {
+  "name": "DERYA",
+  "text": "Telefonumun ışığını yakıyorum. Görüyor musunuz? Biz fenerin hemen altındayız.",
+  "cinema": true,
+  "file": "tr-37.mp3",
+  "seconds": 5.159
+ },
+ {
+  "name": "ECE",
+  "text": "Gördüm, Derya. Kapat şimdi, pilin bitmesin. Biz buradayız.",
+  "cinema": true,
+  "file": "tr-38.mp3",
+  "seconds": 4.975
+ },
+ {
+  "name": "BORA",
+  "text": "Deniz, yakıtı bul. Jeneratöre kadar seni koruruz.",
+  "cinema": false,
+  "file": "tr-39.mp3",
+  "seconds": 3.034
+ },
+ {
+  "name": "BORA",
+  "text": "Jeneratör sağdaki kulübenin yanında.",
+  "cinema": false,
+  "file": "tr-40.mp3",
+  "seconds": 2.001
+ },
+ {
+  "name": "ECE",
+  "text": "Kapının ardında bir şey var. Hücum ederken yana kaç!",
+  "cinema": false,
+  "file": "tr-41.mp3",
+  "seconds": 3.79
+ },
+ {
+  "name": "BORA",
+  "text": "Geçit temiz. Kaydı antene bağla.",
+  "cinema": false,
+  "file": "tr-42.mp3",
+  "seconds": 2.193
+ },
+ {
+  "name": "SAHİL GÜVENLİK",
+  "text": "Rotayı aldık. Koya girebilmek için ışığa ihtiyacımız var.",
+  "cinema": false,
+  "file": "tr-43.mp3",
+  "seconds": 3.633
+ },
+ {
+  "name": "ECE",
+  "text": "Kardeşim bizi görüyor. Işığı açık tutun!",
+  "cinema": false,
+  "file": "tr-44.mp3",
+  "seconds": 2.961
+ },
+ {
+  "name": "DERYA",
+  "text": "Ece! On iki kişi de güvertede. Ben de bindim. Seni limanda bekliyorum.",
+  "cinema": false,
+  "file": "tr-45.mp3",
+  "seconds": 5.034
+ },
+ {
+  "name": "SAHİL GÜVENLİK",
+  "text": "Işığı gördük. Kayalıkları geçiyoruz.",
+  "cinema": false,
+  "file": "tr-46.mp3",
+  "seconds": 2.423
+ },
+ {
+  "name": "DERYA",
+  "text": "Bir halat attılar. Önce hastaları bindiriyoruz.",
+  "cinema": false,
+  "file": "tr-47.mp3",
+  "seconds": 3.705
+ },
+ {
+  "name": "ECE",
+  "text": "Derya, saydın mı? Kimseyi geride bırakma.",
+  "cinema": false,
+  "file": "tr-48.mp3",
+  "seconds": 3.29
+ },
+ {
+  "name": "DERYA",
+  "text": "Son sedyeyi de aldılar. Şimdi sıra bende!",
+  "cinema": false,
+  "file": "tr-49.mp3",
+  "seconds": 3.015
+ },
+ {
+  "name": "PİLOT",
+  "text": "Kalkıyoruz. Kuzey burnunu arkamızda bırakıyoruz.",
+  "cinema": true,
+  "file": "tr-50.mp3",
+  "seconds": 2.842
+ },
+ {
+  "name": "DERYA",
+  "text": "Abla, sana bir kahve borçluyum. Bu defa peronda sen beklersin.",
+  "cinema": true,
+  "file": "tr-51.mp3",
+  "seconds": 4.569
+ },
+ {
+  "name": "NÖBET DEFTERİ",
+  "text": "06.08  /  Kurtarma botu limana yanaştı. Derya ve on iki hasta kıyıya çıktı.",
+  "cinema": true,
+  "file": "tr-52.mp3",
+  "seconds": 5.683
+ },
+ {
+  "name": "ECE",
+  "text": "Bir ışık daha vardı. Fenerin altında, küçücük. Şimdi göremiyorum.",
+  "cinema": true,
+  "file": "tr-53.mp3",
+  "seconds": 4.849
+ },
+ {
+  "name": "NÖBET DEFTERİ",
+  "text": "06.08  /  Fener karanlık kaldı. Kurtarma botu geri döndü. Koydan bir daha ses gelmedi.",
+  "cinema": true,
+  "file": "tr-54.mp3",
+  "seconds": 6.081
+ },
+ {
+  "name": "PİLOT",
+  "text": "Kalkış izni alındı. Işığı açmazsak bot koya giremez.",
+  "cinema": false,
+  "file": "tr-55.mp3",
+  "seconds": 3.123
+ },
+ {
+  "name": "BORA",
+  "text": "Üzerine koşacak! Yana kaç!",
+  "cinema": false,
+  "file": "tr-56.mp3",
+  "seconds": 1.918
+ }
+]

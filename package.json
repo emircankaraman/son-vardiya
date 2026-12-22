@@ -1,0 +1,20 @@
+{
+  "name": "son-vardiya",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Türkçe seslendirmeli, çevrimdışı oynanabilen tek oyunculu 3B hayatta kalma oyunu",
+  "license": "MIT",
+  "repository": "github:emircankaraman/son-vardiya",
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "npm run build && node test.cjs && node dub-test.cjs",
+    "test:story": "node story-test.cjs && node branch.cjs && node sim.cjs"
+  },
+  "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.1",
+    "three": "^0.180.0"
+  }
+}

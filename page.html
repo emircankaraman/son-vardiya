@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Son Vardiya • Hikâye Modu</title>
+<style>
+/*FONTS*/
+*{box-sizing:border-box}
+:root{--ivory:#f3f0de;--red:#ef452c;--cyan:#8be9df;--u:min(1vw,1.78vh)}
+body{margin:0;background:#0b1011;color:var(--ivory);overflow:hidden;user-select:none;font:600 calc(var(--u)*1.35) Body,Arial,sans-serif}
+button,input,select{font:inherit;color:inherit;cursor:pointer;accent-color:var(--red)}
+button{display:flex;align-items:center;gap:.8em;position:relative;isolation:isolate;border:0;background:none;text-align:left;text-transform:uppercase;font:700 max(15px,calc(var(--u)*1.74)) Cond,sans-serif;letter-spacing:.048em;padding:.38em .76em;transition:transform .2s,color .2s;white-space:nowrap}
+button:focus-visible{outline:2px solid white;outline-offset:2px}
+button:hover{transform:translateX(.19em);color:var(--red)}
+svg{width:1.04em;height:1.04em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+[hidden]{display:none!important}
+#game,#hud,#menu,#weather,#veil,#art{position:absolute;inset:0;width:100%;height:100%}
+#hud,#weather,#veil,#art{pointer-events:none}
+#veil{background:radial-gradient(ellipse at center,transparent 43%,#01050745 77%,#03030392 100%);mix-blend-mode:multiply}
+#menu{z-index:5;isolation:isolate;background:#0c1112}
+#art{z-index:-3;background:linear-gradient(90deg,#03080852,transparent 57%),linear-gradient(0deg,#050a0ceb,transparent 21%),url("COVER") center center/cover}
+#weather{z-index:-1}
+#main,#panel{position:absolute;left:7.6%;top:47.5%;transform:translateY(-50%)}
+#title{width:calc(var(--u)*41);height:auto;display:block;position:relative;margin-left:-1.6%;margin-bottom:calc(var(--u)*2.42)}
+#menuActions{display:grid;gap:calc(var(--u)*.47);justify-items:start}
+.primary{font-size:max(19px,calc(var(--u)*2.04));font-weight:900;letter-spacing:.031em;color:#fff8df;padding:.44em 1.35em .5em .81em;margin:0 0 .36em -.22em;min-width:10.4em;gap:.68em}
+.primary:before{content:'';position:absolute;inset:-8% -7% -8% -2%;background:var(--paint) center/100% 100% no-repeat;z-index:-1;transition:filter .2s}
+.primary:hover{color:white;transform:translateX(.26em)}.primary:hover:before{filter:brightness(1.21)}
+.primary svg{stroke-width:2.7}
+#foot{position:absolute;display:flex;align-items:center;gap:1em;left:7.6%;bottom:5.7%;font:700 max(12px,calc(var(--u)*1.16)) Cond;letter-spacing:.17em}
+#foot span{display:inline-flex;align-items:center;gap:.65em;color:#f37854}
+#foot i{display:block;width:2.65em;height:1px;background:#d9ddd682}
+#foot svg{height:1.3em;width:1.3em}
+#utils{position:absolute;right:4.4%;bottom:4.7%;display:flex;gap:.32em}
+#utils button{padding:.5em;font-size:max(19px,calc(var(--u)*1.62))}
+#utils button:hover{transform:scale(1.09)}
+#status{position:absolute;left:7.6%;bottom:1.7%;font-size:max(13px,calc(var(--u)*.95));font-weight:600;color:#ff9d79}
+#panel{top:46%;width:max(420px,calc(var(--u)*37));max-width:86vw}
+#panel h2,#end{font:900 calc(var(--u)*5.45)/.98 Cond;margin:0 0 .45em;letter-spacing:-.03em;transform:skew(-6deg);text-shadow:0 3px 22px #080909}
+#panel h2:after{content:'';display:block;width:1.43em;height:.065em;background:var(--red);margin-top:.18em}
+#menu.sub #art{filter:brightness(.56)}
+#menu.sub #main{display:none}
+#settings label,#keys p{display:flex;align-items:center;justify-content:space-between;font-size:max(13px,calc(var(--u)*1.24));margin:0;border-bottom:1px solid #c9c9ba38;min-height:calc(var(--u)*3.43)}
+#settings label{min-height:calc(var(--u)*3.87)}
+#settings select,#settings input{width:45%;background:#10191a}
+select{border:1px solid #eee4;padding:.31em}
+#back{margin-top:1.1em;padding-left:0}
+kbd{font:700 max(12px,calc(var(--u)*1.13)) Cond;letter-spacing:.05em}
+#keys span{color:#ffae8f}
+#end{font-size:calc(var(--u)*6.9);white-space:pre-line;margin-bottom:.32em}
+#stats{margin:0 0 1.75em;line-height:1.6;color:#e7dfc5}
+#load{position:absolute;z-index:20;inset:0;background:#0b0d0e;display:grid;place-content:center;gap:1em;font:700 22px Cond;letter-spacing:.09em;text-align:center}
+#load:after{content:'';width:100%;height:4px;background:var(--red);animation:load 1s infinite alternate ease-in-out}
+@keyframes load{0%{transform:scaleX(.1)}100%{transform:scaleX(1)}}
+@media(max-aspect-ratio:1/1){#art{background-position:59% center;filter:brightness(.53)}:root{--u:min(1.7vw,1.66vh)}#main,#panel{left:6%}#foot{left:6%;bottom:10%}}
+#title{width:calc(var(--u)*36.5);margin-bottom:calc(var(--u)*1.65)}
+#menuActions{gap:calc(var(--u)*.25)}
+#main{top:46.8%}#main:not(.landing) button{font-size:max(15px,calc(var(--u)*1.57))}
+#main:not(.landing) .primary{font-size:max(18px,calc(var(--u)*1.88))}
+#stats{font-size:max(14px,calc(var(--u)*1.22));max-width:calc(var(--u)*36);margin:0 0 1.1em}
+#end{font-size:calc(var(--u)*5.7)}
+#parts{display:grid;gap:calc(var(--u)*.7);width:100%}
+#parts button{display:grid;grid-template-columns:2.1em 1fr;grid-template-rows:1fr 1fr;border-left:3px solid var(--red);padding:.58em .65em;gap:.15em .55em;width:100%;background:#0e181bd6;white-space:normal}
+#parts button:disabled{filter:grayscale(1);opacity:.65;cursor:default;transform:none;color:var(--ivory)}
+#parts b{font-size:1.75em;grid-row:1/3;color:#fb7450}
+#parts small{letter-spacing:.02em;font-size:.64em;text-transform:none;font-weight:600;font-family:Body;color:#d4ddd5}
+#foot span{white-space:nowrap}#foot strong{font:inherit}
+#boxConfirm{max-width:35em;font-size:max(14px,calc(var(--u)*1.27));line-height:1.5}
+#confirm{margin-top:1.65em}#menu.sub #foot{display:none}
+#caption{font:700 max(11px,calc(var(--u)*1.05)) Cond;letter-spacing:.145em;color:#ff936d;margin:.15em 0 .47em 1.1em}
+#load{background:#060b0e}
+#menu:not(.sub) #panel{display:none}
+@media (max-height:480px){#menu #main{top:46%}#foot{bottom:2.2%}#panel{max-height:90vh;overflow:auto}}
+</style>
+</head><body>
+<canvas id="game"></canvas><div id="veil"></div><canvas id="hud"></canvas>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="play" viewBox="0 0 24 24"><path d="m4 5 7 7-7 7m9-14 7 7-7 7"/></symbol>
+<symbol id="film" viewBox="0 0 24 24"><path d="M3 4h18v16H3zM3 9h18M8 4 5 9m9-5-3 5m9-5-3 5"/><path d="m11 12 4 2-4 2Z" fill="currentColor"/></symbol>
+<symbol id="pad" viewBox="0 0 24 24"><path d="M7 5h10q3 0 4 5l1 6c.4 3-2 5-4.4 2.8L15 16H9l-2.6 2.8C4 21 1.6 19 2 16l1-6q1-5 4-5Z"/><path d="M5.5 11h5M8 8.5v5M15 12h.35M18 9.5h.35"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><path d="M10 2h4l.6 2.5 2.3 1.1 2.2-1.1 2.1 3.3-1.8 2 .2 2.7 2.3 1.6-1.6 3.7-2.7-.3-2.1 1.7L15 22H9l-.5-2.8-2.1-1.7-2.7.3-1.6-3.7 2.3-1.6.2-2.7-1.8-2 2.1-3.3 2.2 1.1 2.3-1.1Z"/><circle cx="12" cy="12" r="3.4"/></symbol>
+<symbol id="exit" viewBox="0 0 24 24"><path d="M10 3H3v18h7m-2-9h13m-6-6 6 6-6 6"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.75"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+<symbol id="sound" viewBox="0 0 24 24"><path d="m3 9 4-.1 5-4.6v15.4l-5-4.6L3 15Z"/><path id="waves" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+</svg>
+<div id="menu">
+<div id="art"></div><canvas id="weather"></canvas>
+<div id="main"><canvas id="title" width="1200" height="650" aria-label="Son Vardiya"></canvas>
+<h1 id="end" hidden></h1><div id="stats" hidden></div>
+<div id="caption" hidden></div><div id="menuActions">
+<button id="start" class="primary"><svg><use href="#play"/></svg><span id="action">OYUNA BAŞLA</span></button>
+<button id="partsBtn"><svg><use href="#film"/></svg>BÖLÜMLER</button>
+<button id="controls"><svg><use href="#pad"/></svg>KONTROLLER</button>
+<button id="config"><svg><use href="#gear"/></svg>AYARLAR</button>
+<button id="home" hidden><svg><use href="#exit"/></svg>ANA MENÜ</button>
+</div></div>
+<div id="panel" hidden><h2 id="heading"></h2>
+<div id="parts" hidden></div>
+<div id="boxConfirm" hidden><p id="confirmText"></p><button id="confirm" class="primary">BAŞLA</button></div>
+<div id="keys" hidden></div>
+<div id="settings" hidden>
+<label>Zorluk<select id="difficulty"><option value=".62">Kolay</option><option value="1" selected>Normal</option><option value="1.45">Zor</option></select></label>
+<label>Görüntü kalitesi<select id="quality"><option value="low">Düşük</option><option value="medium">Orta</option><option value="high" selected>Yüksek</option><option value="ultra">Ultra</option></select></label>
+<label>Fare hassasiyeti<input id="sense" type="range" min="20" max="180" value="75"></label>
+<label>Türkçe seslendirme<input id="dub" type="range" min="0" max="100" value="90"></label>
+<label>Genel ses düzeyi<input id="volume" type="range" min="0" max="100" value="70"></label>
+<label>Görüş açısı<select id="fov"><option>65</option><option selected>74</option><option>85</option><option>95</option></select></label>
+<label>Ekran sarsıntısı<select id="shake"><option value="1">Açık</option><option value="0">Kapalı</option></select></label>
+</div>
+<button id="back"><svg style="transform:rotate(180deg)"><use href="#exit"/></svg>GERİ</button>
+</div>
+<div id="foot"><span><svg><use href="#pin"/></svg><strong id="indexText">BÖLÜM 01</strong></span><i></i><strong id="levelText">KARANLIK LİMAN</strong></div>
+<div id="utils"><button id="mute" title="Sesi kapat" aria-label="Sesi kapat"><svg><use href="#sound"/></svg></button><button id="full" title="Tam ekran" aria-label="Tam ekran"><svg><use href="#expand"/></svg></button></div>
+<div id="status"></div>
+</div>
+<div id="load">SON VARDİYA YÜKLENİYOR</div>
+<script>/*GAME*/</script>
+</body></html>

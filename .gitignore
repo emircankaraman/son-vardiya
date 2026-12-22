@@ -1,0 +1,14 @@
+node_modules/
+dist/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db
+
+# Local browser test builds and screenshots
+/check.js
+/check.html
+/dubcheck.js
+/dubcheck.html
+/*.jpg
