@@ -1,6 +1,6 @@
 # Son Vardiya
 
-[Oyunu indir](https://github.com/emircankaraman/son-vardiya/releases/latest/download/Son-Vardiya.html) · [Türkçe seslendirme örneği](https://github.com/emircankaraman/son-vardiya/releases/latest/download/Turkce-Seslendirme.mp3) · [Sürüm notları](https://github.com/emircankaraman/son-vardiya/releases) · [MIT lisansı](LICENSE)
+**[Tarayıcıda oyna](https://emircankaraman.github.io/son-vardiya/)** · [Oyunu indir](https://github.com/emircankaraman/son-vardiya/releases/latest/download/Son-Vardiya.html) · [Türkçe seslendirme örneği](https://github.com/emircankaraman/son-vardiya/releases/latest/download/Turkce-Seslendirme.mp3) · [Sürüm notları](https://github.com/emircankaraman/son-vardiya/releases) · [MIT lisansı](LICENSE)
 
 Batı rıhtımından son tekne kalkarken bir yardım çağrısı alıyorsun. Karşı kıyıda Derya ve on iki hasta mahsur kalmış. Deniz olarak Ece ve Bora’yla birlikte limandan metroya, hastaneden kuzey burnuna ilerle. Fenerde vereceğin karar, hikâyenin nasıl biteceğini belirleyecek.
 
@@ -9,6 +9,10 @@ Son Vardiya, Three.js ile geliştirilmiş tek oyunculu bir birinci şahıs hayat
 ![Liman, metro, hastane ve kuzey burnunda oynanış görüntüleri](docs/Oynanis.jpg)
 
 ## Oyna
+
+**[Oyunu tarayıcıda aç](https://emircankaraman.github.io/son-vardiya/)** ve **Hikâyeye Başla** düğmesine tıkla. Bilgisayar, klavye, fare ve WebGL 2 destekli güncel bir tarayıcı gerekir. İlk açılışta oyun ve sesler birlikte yüklenir.
+
+### Çevrimdışı oynamak için
 
 1. [Son-Vardiya.html](https://github.com/emircankaraman/son-vardiya/releases/latest/download/Son-Vardiya.html) dosyasını bilgisayarına indir.
 2. Dosyayı güncel Chrome veya Edge ile aç. Klavye, fare ve WebGL 2 gerekir.
@@ -29,20 +33,32 @@ Konuşma sırasında müzik ve çatışma sesleri otomatik kısılır. Ece ve Bo
 | 03 · Kıyı Hastanesi | Vardiya feribotunun kaydını bul. |
 | 04 · Gün Işığı | Kaydı ilet, Dalgakıran’ı durdur ve fenerde kararını ver. |
 
+## 1.1 sürümünde silahlar ve hareket
+
+Sağ fare tuşuyla nişan al. Tuşu bırakmadan **Q** ile solundan, **E** ile sağından bak. Bir sipere yaklaştığında kamera duvara çarpmadan durur. Nişandan çıktığında Q tekrar ilk yardım, E ise etkileşim tuşudur.
+
+**C** ile çömelerek geri tepmeyi azaltabilirsin. Alçak bir engele yaklaşınca ileri giderken **Boşluk** tuşuna bas. Arkada ayak basacak yer varsa engelin üzerinden geçersin.
+
+Taarruz tüfeğinde **B** tuşu otomatik, tekli ve üçlü seri arasında geçiş yapar. Pompalıyı **R** ile tek tek doldurabilirsin. En az bir fişek hazırsa sol tıkla dolumu kesip ateş edebilirsin.
+
 ## Kayıt ve tekrar
 
 Bölüm başlangıçları ve önemli görev adımları otomatik kaydedilir. Sürü saldırıları sırasında son kayıt noktası korunur. Öldüğünde son kayıttan başlayabilirsin. Ana menüde Devam Et ile son kayıt yüklenir. Bölümler menüsünde açtığın bölümlerden dilediğini yeniden oynayabilirsin. Bir bölüme baştan başlamak etkin kaydı değiştirir.
 
-Kayıtlar tarayıcının yerel depolamasında tutulur. Aynı dosyayı aynı yerde ve aynı tarayıcı profilinde aç. Gizli mod veya tarayıcı depolama kısıtlamaları kalıcı kaydı engelleyebilir. Hikâye bitince son kayıt kaldırılır ve dört bölüm de seçilebilir kalır.
+Kayıtlar tarayıcının yerel depolamasında tutulur. Web sürümü ve indirilen dosya ayrı kayıtlar kullanır. Aynı dosyayı aynı yerde ve aynı tarayıcı profilinde aç. Gizli mod veya tarayıcı depolama kısıtlamaları kalıcı kaydı engelleyebilir. Hikâye bitince son kayıt kaldırılır ve dört bölüm de seçilebilir kalır.
 
 ## Kontroller
 
 | Tuş | İşlev |
 | --- | --- |
 | W A S D, Shift, Boşluk | Yürü, koş, zıpla |
+| C | Çömel veya ayağa kalk |
+| W + Boşluk | Alçak engeli aş |
+| Sağ fare + Q veya E | Nişan alırken sola veya sağa eğil |
+| B | Tüfeğin atış modunu değiştir |
 | Fare, sol tuş, sağ tuş | Bak, ateş et, nişan al |
 | 1, 2 veya tekerlek | Taarruz tüfeği ve pompalı tüfek arasında geçiş yap |
-| R, V, F | Şarjör değiştir, düşmanı it, el fenerini aç veya kapat |
+| R, V, F | Şarjör değiştir veya fişek yükle, düşmanı it, el fenerini aç veya kapat |
 | E | Etkileşim, malzeme alma, görev işlemleri |
 | E basılı | Yakınında yere düşen ekip arkadaşını kaldır |
 | Q | İlk yardım çantası kullan |
@@ -67,14 +83,15 @@ Tarayıcıda `dist/Son-Vardiya.html` dosyasını aç. Sunucu gerekmez. Replik ka
 
 Testler kurulu Google Chrome’u kullanır. Farklı bir Chromium tarayıcısı için `CHROME_PATH` ortam değişkenine çalıştırılabilir dosyanın tam yolunu ver.
 
-- `npm test` oyunu derler, menüleri, kontrolleri, ses kayıtlarını ve duraklatmayı dener.
+- `npm test` oyunu derler, menüleri, ses kayıtlarını, duraklatmayı, hareketleri ve atış modlarını dener.
 - `npm run test:story` görevleri, bölüm geçişlerini, iki finali ve kayıt yüklemeyi sınar. Ardından kolay ve normal zorlukta otomatik oynanış testi yapar.
 
 ### Kodun düzeni
 
 - `story.js` bölüm akışları, Türkçe diyalog ve sahne kamera konumları.
 - `game.js` girişler, bölüm geçişleri, kayıt ve menüler.
-- `campaign.js`, `nav.js` çatışma, hareket ve yapay zekâ.
+- `campaign.js`, `nav.js` görevler, çarpışma ve yapay zekâ.
+- `motion.js`, `combat.js`, `impacts.js` oyuncu hareketleri, atış ve isabet efektleri.
 - `world.js`, `city.js`, `vehicles.js`, `metro.js`, `hospital.js`, `beacon.js` bölüm modelleri.
 - `lens.js`, `textures.js`, `materials.js`, `atmosphere.js` görüntü işleme, yüzeyler, ışık ve alevler.
 - `supplies.js` mühimmat sandıkları ve sağlık çantaları.

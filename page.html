@@ -44,6 +44,8 @@ select{border:1px solid #eee4;padding:.31em}
 #back{margin-top:1.1em;padding-left:0}
 kbd{font:700 max(12px,calc(var(--u)*1.13)) Cond;letter-spacing:.05em}
 #keys span{color:#ffae8f}
+#keys p{min-height:calc(var(--u)*2.99)}
+#panel:has(#keys:not([hidden])){top:49%;max-height:94vh;overflow:auto}
 #end{font-size:calc(var(--u)*6.9);white-space:pre-line;margin-bottom:.32em}
 #stats{margin:0 0 1.75em;line-height:1.6;color:#e7dfc5}
 #load{position:absolute;z-index:20;inset:0;background:#0b0d0e;display:grid;place-content:center;gap:1em;font:700 22px Cond;letter-spacing:.09em;text-align:center}

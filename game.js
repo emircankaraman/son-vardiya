@@ -67,6 +67,7 @@ function disposeScene(){
  scene.traverse(o=>{
  if(o.shadow)o.shadow.dispose()
  if(o.isSkinnedMesh)o.skeleton.dispose()
+ if(o.isInstancedMesh)o.dispose()
  if(o.geometry)geos.add(o.geometry)
  if(o.material)for(let m of [].concat(o.material))materials.add(m)
  })
@@ -93,7 +94,7 @@ function loadLevel(chapter){
 }
 function render(dt){
  const {s,p,allies}=run
- let f=num('fov')-p.aim*19+p.sprint*3
+ let f=num('fov')-p.aim*(p.slot?14:20)+p.sprint*3
  if(Math.abs(cam.fov-f)>.01){cam.fov=f;cam.updateProjectionMatrix()}
  spot.intensity=p.flashlight?16:0;spot.position.set(.09,-.067,.62).applyQuaternion(cam.quaternion).add(cam.position)
  spot.target.position.set(0,-.28,-13).applyQuaternion(cam.quaternion).add(cam.position)
@@ -101,7 +102,8 @@ function render(dt){
  world.update(cam,s.t,dt,s.lightning)
  vc.fov=74-8*p.aim;vc.updateProjectionMatrix()
  let shove=p.shove>.41?Math.sin((.79-p.shove)/.38*Math.PI):0
- weapon.update(dt,{chapter:s.chapter,ambient:world.nearLight,storm:s.lightning,time:s.t,shove,moving:p.moving,sprint:p.sprint,recoil:p.recoil,flash:p.flash,heal:p.heal||p.revive,aim:p.aim,slot:p.slot,reload:p.reload})
+ weapon.update(dt,{chapter:s.chapter,ambient:world.nearLight,storm:s.lightning,time:s.t,shove,lean:p.lean,crouch:p.crouch,strafe:p.strafe,land:p.land,vault:p.vault||0,
+ swayX:p.swayX,swayY:p.swayY,airborne:p.airborne,stride:p.stride,shake:num('shake'),switchRemaining:p.switchRemaining,moving:p.moving,sprint:p.sprint,recoil:p.recoil,flash:p.flash,heal:p.heal||p.revive,aim:p.aim,slot:p.slot,reload:p.reload})
 
  lens.draw(scene,cam,s.t,world.chapter);renderer.clearDepth();renderer.render(view,vc)
  drawHUD(s,p,cam,allies,world.loot)
@@ -254,6 +256,8 @@ function inputs(){
  addEventListener('mousemove',e=>{
  if(cut||mode!=='game'||!locked&&!(e.buttons&1)&&!(e.buttons&2))return
  let p=run.p,k=.00217*(num('sense')/75)*(1-.38*p.aim)
+ p.swayX=clamp(p.swayX+e.movementX*k*3.6,-1,1)
+ p.swayY=clamp(p.swayY+e.movementY*k*3.6,-1,1)
  p.yaw-=e.movementX*k;p.pitch=clamp(p.pitch-e.movementY*k,-1.36,1.36)
  })
  document.addEventListener('contextmenu',e=>e.preventDefault())

@@ -1,3 +1,4 @@
+import {dispersion,fireModes} from './combat.js'
 import {can,rng} from './textures.js'
 import {chapters,chapterTitle,addTotals} from './story.js'
 import {Vector3} from 'three'
@@ -24,7 +25,7 @@ export function makeMenu(){
  for(let i=0;i<660;i++)stroke(b,rnd()*45+12,14+rnd()*143,722+rnd()*75,1+rnd()*4,'#c13019')
  for(let i=0;i<530;i++){let y=rnd()*175;stroke(b,rnd()*66+2,Math.max(y,17),587+rnd()*178,1+rnd()*3,'#ce321b')}
  wear(b,44);document.documentElement.style.setProperty('--paint','url('+b.canvas.toDataURL()+')')
- el('keys').innerHTML=[['Hareket et / Koş','W A S D  /  SHIFT'],['Ateş et / Nişan al','SOL / SAĞ FARE'],['Silah değiştir','1 • 2  /  TEKERLEK'],['Şarjör değiştir','R'],['İt / Yakın dövüş','V'],['Etkileşim / Arkadaşını kaldır','E'],['İlk yardım çantası kullan','Q'],['El feneri','F'],['Zıpla','BOŞLUK'],['Duraklat / Sahneyi atla','ESC  /  BOŞLUK']].map(([k,a])=>'<p>'+k+'<span><kbd>'+a+'</kbd></span></p>').join('')
+ el('keys').innerHTML=[['Hareket et / Koş','W A S D  /  SHIFT'],['Ateş et / Nişan al','SOL / SAĞ FARE'],['Silah değiştir','1 • 2  /  TEKERLEK'],['Atış modunu değiştir','B'],['Şarjör değiştir / Fişek yükle','R'],['Çömel / Ayağa kalk','C'],['Nişanda sola / sağa eğil','SAĞ FARE + Q / E'],['İt / Yakın dövüş','V'],['Etkileşim / Arkadaşını kaldır','E'],['İlk yardım çantası kullan','Q'],['El feneri','F'],['Zıpla / İlerlerken engeli aş','BOŞLUK'],['Duraklat / Sahneyi atla','ESC  /  BOŞLUK']].map(([k,a])=>'<p>'+k+'<span><kbd>'+a+'</kbd></span></p>').join('')
  el('controls').onclick=()=>panel('keys');el('config').onclick=()=>panel('settings');el('back').onclick=()=>panel()
  el('full').onclick=async()=>{try{if(!document.fullscreenElement)await document.documentElement.requestFullscreen();else await document.exitFullscreen()}catch{el('status').textContent='Tam ekran için F11 tuşunu kullan.'}}
  const a=el('weather').getContext('2d'),r=Array.from({length:255},(_,i)=>[rnd(),rnd(),rnd(),i%9===0])
@@ -156,13 +157,28 @@ export function drawHUD(s,p,cam,allies,loot){
  rect(left+1,bottom-39,28,9,health);rect(left+10.5,bottom-48.5,9,28,health)
  txt(Math.ceil(p.hp),left+39,bottom-18,47,iv,'left',900)
  bar(left,bottom-9,205,15,p.hp/100,health)
- txt('[Q]   +'+p.kits,left+205,bottom-22,21,p.kits?iv:'#99a09f','right')
+ txt((p.aim>.5?'':'[Q]   ')+'+'+p.kits,left+205,bottom-22,21,p.kits?iv:'#99a09f','right')
  let gun=p.guns[p.slot]
- txt(p.slot?'POMPALI':'TAARRUZ TÜFEĞİ',W-37,bottom-51,19,iv,'right')
+ // Physical fire selector and stance stay close to the ammunition readout.
+ const mode=p.slot?'POMPALI':fireModes[gun.mode]
+ const ticks=p.slot||gun.mode===1?1:gun.mode===2?3:5
+ const modeInk=p.selectorTime>.15?gold:mint
+ rect(W-230,bottom-103,197,32,'#030b0ea3')
+ for(let j=0;j<ticks;j++)rect(W-47-j*7,bottom-94,4,13,modeInk)
+ txt(mode,W-85,bottom-81,16,modeInk,'right')
+ txt(p.slot?'12 KALİBRE':'TAARRUZ TÜFEĞİ',W-37,bottom-49,18,iv,'right')
+ if(!p.slot)txt('[B]',W-220,bottom-81,15,iv)
+ const stance=p.vault?'ENGEL AŞILIYOR':p.crouched?'ÇÖMELDİN':p.sprint>.63?'KOŞU':''
+ if(stance&&!s.isChoice)txt(stance,left+3,bottom-177,16,gold)
+ if(p.aim>.68&&!s.isChoice){
+   const lean=Math.abs(p.lean)>.1
+   const hint=lean?(p.lean<0?'‹  SOL':'SAĞ  ›'):'[Q]  EĞİL  [E]'
+   txt(hint,W-37,bottom-115,16,lean?gold:iv,'right')
+ }
  txt(gun.ammo,W-123,bottom+7,65,gun.ammo<=gun.size*.24?coral:iv,'right',900)
  txt('/  '+gun.reserve,W-37,bottom+4,30,'#d6dfd6','right')
  for(let i=0;i<gun.size;i++)rect(W-37-(gun.size-i)*195/gun.size,bottom+16,195/gun.size-2,6,i<gun.ammo?iv:'#404741')
- if(!p.flashlight)txt('F  •  FENER KAPALI',W-37,bottom-80,15,gold,'right')
+ if(!p.flashlight)txt('F  •  FENER KAPALI',W-37,bottom-142,15,gold,'right')
  if(s.noticeTime>0&&!s.isChoice){
  c.globalAlpha=clamp(s.noticeTime*3)
  c.font='700 18px Cond'
@@ -178,16 +194,26 @@ export function drawHUD(s,p,cam,allies,loot){
  if(speaker)txt(speaker,X,y-24,16,gold,'center')
  c.save();c.translate(X,0);c.scale(Math.min(1,(width-20)/Math.max(1,c.measureText(line).width*1.47)),1);txt(line,0,y+3,22,iv,'center');c.restore()
  c.globalAlpha=1}
- let action=p.heal?'TEDAVİ':p.reload?'ŞARJÖR DEĞİŞİYOR':p.revive?'EKİP ARKADAŞI KALDIRILIYOR':s.prompt
+ let action=p.heal?'TEDAVİ':p.reload?(p.slot?'FİŞEK YÜKLENİYOR':'ŞARJÖR DEĞİŞİYOR'):p.revive?'EKİP ARKADAŞI KALDIRILIYOR':s.prompt
+ if(action&&action===s.prompt&&p.aim>.4)action='NİŞANI BIRAK   '+action
+ if(p.vault)action=''
  if(!action&&gun.ammo===0)action=gun.reserve?'[R]   ŞARJÖR DEĞİŞTİR':'MERMİ BİTTİ   /   SİLAH DEĞİŞTİR'
  if(action&&!s.isChoice){
  let q=Y+133;c.font='700 21px Cond';let tw=c.measureText(action).width+36
  rect(X-tw/2,q-26,tw,38,'#071012cd');txt(action,X,q,21,iv,'center')
  if(p.heal||p.reload||p.revive)bar(X-86,q+19,172,10,p.heal||p.reload||p.revive,mint)}
- if(p.aim<.82){
- let gap=6+12*p.recoil+(p.slot?9:0)+p.moving*4
+ if(p.aim<.82&&!p.vault&&!p.heal&&!p.revive&&!p.reload&&p.switchRemaining<.45){
+ const size=Y/Math.tan(cam.fov*Math.PI/360)
+ let gap=clamp(4+dispersion(p)*size,6,51)+3*p.recoil
+ c.save();c.globalAlpha=clamp(1-p.sprint*1.2-p.aim*.85)
+ if(p.slot){
+  c.strokeStyle='#fff5d59c';c.lineWidth=1.25
+  for(let j=0;j<4;j++){
+   c.beginPath();c.arc(X,Y,gap,j*Math.PI/2+.2,(j+1)*Math.PI/2-.2);c.stroke()
+  }
+ }
  for(let i=0;i<4;i++){c.save();c.translate(X,Y);c.rotate(Math.PI*i/2);rect(-2,gap-1,4,10,'#05060699');rect(-1,gap,2,8,iv);c.restore()}
- rect(X-1,Y-1,2,2,iv)}
+ rect(X-1,Y-1,2,2,iv);c.restore()}
  if(s.rear!=null&&p.hurt<.5){
  c.save();c.translate(X,Y);c.rotate(s.rear);c.translate(0,-102)
  c.globalAlpha=clamp((8-s.rearD)/3)*(.78+.18*Math.sin(s.t*13))
@@ -196,5 +222,11 @@ export function drawHUD(s,p,cam,allies,loot){
  }
  if(s.hit>0){
  c.save();c.translate(X,Y);c.rotate(Math.PI/4)
- for(let i=0;i<4;i++){rect(-1.4,7,2.8,s.lethal?12:7,s.lethal?coral:iv);c.rotate(Math.PI/2)}c.restore()}
+ c.globalAlpha=clamp(s.hit*14)
+ for(let i=0;i<4;i++){
+  rect(-1.35,8+5*(1-s.hit/.164),2.7,s.lethal?12:7,s.headHit?gold:s.lethal?coral:iv)
+  if(s.headHit&&s.lethal)rect(-1,24,2,4,coral)
+  c.rotate(Math.PI/2)
+ }
+ c.restore()}
 }

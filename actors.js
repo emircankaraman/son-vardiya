@@ -865,14 +865,17 @@ export function createActor(kind='infected', seed=0) {
   return group;
 }
 
-export function updateActor(group,time,speed=0,attack=0,hurt=0,dead=0,speech=0) {
+export function updateActor(group,time,speed=0,attack=0,hurt=0,dead=0,speech=0,side=0,height=.55) {
   const p=posing.get(group);
   if(!p)return;
   const {bones:b,ally,big,fast,material,offset,hand,tempo}=p;
   const t=time*tempo+offset, dt=p.last<0 ? 0 : max(0,min(.12,time-p.last));
   p.last=time;
   const down=dead*dead*(3-2*dead), live=1-down;
-  const m=speed*live, claw=live*attack, flinch=live*hurt;
+  // Torso twist follows the point of contact. The knees buckle just before a fall.
+  const buckling=ally?0:sin(PI*dead)**2;
+  const impact=side*hurt*live*(big?.57:1);
+  const m=speed*live, claw=live*attack, flinch=live*hurt*(big?.72:1);
   p.phase+=dt*tempo*(2.6+(big?4.9:fast?10:ally?8:6.7)*m);
   const step=sin(p.phase), swing=step*m, beat=cos(p.phase);
   const voice=ally ? live*min(1,max(0,speech)):0;
@@ -885,14 +888,14 @@ export function updateActor(group,time,speed=0,attack=0,hurt=0,dead=0,speech=0) 
   const crouch=ally?.15:fast?.29:big?.18:.12;
   const lean=live*((ally?.025:fast?.29:big?.214:.14)+.054*m+.023*idle+.118*claw)-.29*flinch;
   b.hip.position.set(.029*m*beat+.008*drag*swing,
-    mix(.88-.406*crouch*crouch-.084*swing*swing-.017*m+.004*idle,ally?.193:.128,down),
+    mix(.88-.406*crouch*crouch-.084*swing*swing-.017*m+.004*idle,ally?.193:.128,down)-buckling*(.08+.075*(1-height)),
     -.12*down);
-  b.hip.rotation.set(-1.556*down,.115*swing-.18*hand*down,0);
+  b.hip.rotation.set(-1.556*down,.115*swing-.18*hand*down,.21*side*down+.07*impact);
   b.chest.rotation.set(lean-.05*down,
-    -(ally?.135:.284)*swing + live*wobble*.5-.36*claw*hand,
-    live*wobble+.053*swing+hand*.19*flinch+.09*down*hand,'YXZ');
-  b.head.rotation.set(-.78*lean+.055*idle*live+.11*claw-.21*flinch-.04*down+.025*voice,
-    .15*swing+live*(ally?.08:.21)*cos(t*1.83)+hand*.85*down,
+    -(ally?.135:.284)*swing + live*wobble*.5-.36*claw*hand+.31*impact,
+    live*wobble+.053*swing+hand*.12*flinch-.135*impact+.09*down*hand,'YXZ');
+  b.head.rotation.set(-.78*lean+.055*idle*live+.11*claw-(.07+.26*height)*flinch-.04*down+.025*voice,
+    .15*swing+live*(ally?.08:.21)*cos(t*1.83)+hand*.85*down+.21*height*impact,
     -live*(ally?.02:.105)*(sin(2*t)+hand)+hand*.24*flinch+.056*drag*m);
   b.jaw.rotation.x=ally?.114*voice:.064+.063*sin(t*3.1)*live+claw*.275+flinch*.14+.14*down;
   if(b.gun){
@@ -902,8 +905,8 @@ export function updateActor(group,time,speed=0,attack=0,hurt=0,dead=0,speech=0) 
   }
   for(let s=-1;s<=1;s+=2){
     const lift=max(0,s*beat)*m*(1-.093*s*drag), fwd=s*swing;
-    const thigh=-crouch*live-.47*fwd-.51*lift-.12*claw-.13*down;
-    const knee=2*crouch*live+lift*1.21+.22*claw+.216*down;
+    const thigh=-crouch*live-.47*fwd-.51*lift-.12*claw-.13*down-.31*buckling;
+    const knee=2*crouch*live+lift*1.21+.22*claw+.216*down+.68*buckling;
     b['thigh'+s].rotation.set(thigh,0,s*(.05+down*.13));
     b['shin'+s].rotation.x=knee;
     b['foot'+s].rotation.set(-thigh-knee+lift*.71+s*.117*down,s*.135,0);

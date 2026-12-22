@@ -1,10 +1,13 @@
 import * as T from 'three'
 import {createActor,updateActor} from './actors.js'
+import {createHandling,dispersion} from './combat.js'
+import {createMotion} from './motion.js'
+import {createImpacts} from './impacts.js'
 import {createNav} from './nav.js'
 import {clamp} from './ui.js'
 const pi=Math.PI,V=T.Vector3,{sin,cos,atan2,hypot,random,min,max,abs}=Math
 const dist=(a,b)=>hypot(b.x-a.x,b.z-a.z),rnd=(a,b)=>a+random()*(b-a)
-const tv=new V(),td=new V(),motion=new V(),eye=new V()
+const tv=new V(),td=new V(),eye=new V()
 import {chapters,chapterTitle,totals} from './story.js'
 export function campaign(scene,world,cam,audio,weapon,onResult,onSave=()=>false){
  const nav=createNav(world.obstacles),s={},p={},input={},enemies=[],allies=[],pool={},prints=[],trails=[],bits=[]
@@ -46,7 +49,7 @@ export function campaign(scene,world,cam,audio,weapon,onResult,onSave=()=>false)
  let a=(pool[kind]||=[]).shift()||create(kind,++seq)
  const big=kind==='brute'||kind==='titan',fast=kind==='runner'
  let hp=big?305:fast?47:67
- Object.assign(a,{hp,dead:0,attack:0,hurt:0,speed:0,wait:rnd(.12,.66),awake,stagger:0,big,fast,base:big?1.93:fast?1.5:1.62,r:big?.44:.32,maxSpeed:big?2.03:fast?4.56:rnd(1.96,2.87),dist:99,howl:rnd(1.5,6),sway:random()*8})
+ Object.assign(a,{hp,dead:0,attack:0,hurt:0,hitSide:0,hitHeight:0,speed:0,wait:rnd(.12,.66),awake,stagger:0,big,fast,base:big?1.93:fast?1.5:1.62,r:big?.44:.32,maxSpeed:big?2.03:fast?4.56:rnd(1.96,2.87),dist:99,howl:rnd(1.5,6),sway:random()*8})
  a.pos.set(x,0,z);a.model.rotation.y=atan2(p.pos.x-x,p.pos.z-z);a.model.visible=true
  nav.step(a.pos,0,0,a.r);enemies.push(a);return a
  }
@@ -70,9 +73,13 @@ export function campaign(scene,world,cam,audio,weapon,onResult,onSave=()=>false)
  s.hint=hint;s.hintTime=t
  }
  const chapter=world.chapter,book=chapters[chapter]
+ const motion=createMotion(p,input,cam,nav,audio,chapter,world.obstacles,world.loot)
+ const handling=createHandling(p,input,audio,shoot)
+ const impacts=createImpacts(scene,world,audio)
  let current
  function save(){
  if(p.hp<=0||s.done||current.seconds)return
+ if(p.vault){s.saveOnLanding=true;return}
  const data={chapter,stage:s.stage,prior:s.prior,stats:totals(s),x:p.pos.x,z:p.pos.z,yaw:p.yaw,slot:p.slot,hp:p.hp,kits:p.kits,
  guns:p.guns.map(g=>({...g})),loot:world.loot.map(b=>b.used),rescued:s.rescued,gates:world.gates.map(g=>g.open),
  actors:enemies.filter(a=>a.hp>0&&a.kind!=='titan').map(a=>[a.kind,a.pos.x,a.pos.z,a.hp,a.awake]),
@@ -123,6 +130,8 @@ export function campaign(scene,world,cam,audio,weapon,onResult,onSave=()=>false)
  p.hp=max(65,checkpoint.hp);p.kits=max(1,checkpoint.kits)
  p.guns=checkpoint.guns.map((g,i)=>({...g,reserve:max(g.reserve,i?20:90)}))
  }
+ motion.reset();handling.reset();impacts.reset()
+ s.saveOnLanding=false;s.headHit=false
  if(allies.length===0)allies.push(create('ally',0),create('ally',1))
  for(let i=0;i<2;i++){
  let a=allies[i],f=checkpoint?.friends?.[i]
@@ -152,34 +161,26 @@ export function campaign(scene,world,cam,audio,weapon,onResult,onSave=()=>false)
  queue=[];s.noticeTime=0
  s.hint=checkpoint?'Kayıt yüklendi.  /  '+s.objective:''
  s.hintTime=checkpoint?4.85:0
- clearInput();positionCamera(0,0);interact(false)
+ clearInput();motion.position(0,0);interact(false)
  for(let a of enemies){a.dist=dist(a.pos,p.pos);place(a,0)}
  }
- function clearInput(){for(let k in input)delete input[k]}
+ function clearInput(){handling.release();for(let k in input)delete input[k]}
  function facing(delta){return delta.x*(-sin(p.yaw))+delta.z*(-cos(p.yaw))}
  function pan(o){let dx=o.x-p.pos.x,dz=o.z-p.pos.z;return (dx*cos(p.yaw)-dz*sin(p.yaw))/max(1,hypot(dx,dz))}
  function sight(a,b,y=1.32){
  eye.copy(a);eye.y+=y;td.subVectors(b,a);td.y=0;let l=td.length()
  return nav.ray(eye,td.normalize(),l)>=l-.04}
- function switchTo(i){
- if(p.slot===i)return
- p.slot=i;p.reload=p.heal=p.aim=p.recoil=0;p.wait=.27;audio.play('click')
- }
- function reload(){
- let g=p.guns[p.slot];if(p.heal||p.revive||p.reload||g.size===g.ammo||!g.reserve)return
- p.reload=.001;audio.play('reload')
- }
  let option=null
  function interact(doIt){
  s.goalD=dist(p.pos,s.goal);s.prompt='';option=null
- s.isChoice=!!current.choice&&s.goalD<=2.7
+ s.isChoice=p.isChoice=!!current.choice&&s.goalD<=2.7
  if(current.action&&s.goalD<=2.7){option='mission';s.prompt=current.choice?'':'[E]   '+current.action}
  for(let a of allies)if(!option&&a.hp<=0&&dist(a.pos,p.pos)<2.55){option=a;s.prompt='[E]   '+(a.name==='ECE'?'ECE’Yİ':'BORA’YI')+' KALDIR  •  BASILI TUT'}
  let d=2.05,loot=null
  for(let b of world.loot){
  b.dist=dist(b,p.pos);if(!b.used&&b.dist<d){d=b.dist;loot=b}}
  if(loot&&!option){option=loot;s.prompt=loot.med?'[E]   İLK YARDIM ÇANTASI AL':'[E]   MÜHİMMAT AL'}
- if(!doIt||p.heal)return
+ if(!doIt||p.heal||p.vault)return
  if(option==='mission'){complete();s.prompt=''}
  else if(option&&option===loot){
  if(loot.med&&p.kits>=3){say('En fazla 3 çanta taşıyabilirsin.');return}
@@ -189,16 +190,20 @@ export function campaign(scene,world,cam,audio,weapon,onResult,onSave=()=>false)
  loot.used=true;loot.o.visible=loot.s.visible=false;audio.play('pickup')
  }}
  function key(code){
- if(code==='Digit1'||code==='Digit2'||code==='Wheel')switchTo(code==='Wheel'?1-p.slot:code==='Digit1'?0:1)
+ if(p.vault)return
+ if(code==='KeyC')motion.toggleCrouch()
+ if(code==='KeyB')handling.changeMode()
+ if(input.aim&&!s.isChoice&&(code==='KeyE'||code==='KeyQ'))return
+ if(code==='Digit1'||code==='Digit2'||code==='Wheel')handling.switchTo(code==='Wheel'?1-p.slot:code==='Digit1'?0:1)
  if(code==='KeyF'){p.flashlight=!p.flashlight;audio.play('click')}
- if(code==='KeyR')reload()
+ if(code==='KeyR')handling.reload()
  if(code==='KeyE')interact(true)
  if(code==='KeyX'&&s.isChoice&&!p.heal){complete(true);s.prompt=''}
  if(code==='KeyQ'&&!p.heal){
  if(!p.kits)say('İlk yardım çantası bulmalısın.',1.55)
  else if(p.hp>=100)say('Sağlığın tam.',1.35)
  else{p.heal=.001;p.reload=0;audio.play('heal')}}
- if(code==='Space'&&p.pos.y===0)p.yVel=4.89
+ if(code==='Space'&&!p.reload&&!p.switchRemaining)motion.jump()
  if(code==='KeyV'&&p.shove<=0){
  p.shove=.79;p.wait=max(p.wait,.31);p.heal=p.reload=0;audio.play('step',0,1.25)
  let hit=false
@@ -208,11 +213,16 @@ export function campaign(scene,world,cam,audio,weapon,onResult,onSave=()=>false)
  let force=a.big?.52:1.75;a.stagger=a.big?.28:.86;nav.step(a.pos,delta.x*force,delta.z*force,a.r)
  damage(a,a.big?23:38,true,false);hit=true}
  if(hit){audio.play('hit');audio.play('hurt',0,.3)}}}
- function damage(a,n,byPlayer,head){
+ function damage(a,n,byPlayer,head,contact=null){
  if(a.hp<=0)return
+ if(contact){
+   const yaw=a.model.rotation.y
+   a.hitSide=clamp(((contact.x-a.pos.x)*cos(yaw)-(contact.z-a.pos.z)*sin(yaw))/.23,-1,1)
+   a.hitHeight=head?1:clamp((contact.y-a.pos.y)/a.base)
+ }else{a.hitSide=0;a.hitHeight=.55}
  if(a===s.boss&&a.stagger>0)n*=1.74
  a.hp-=n;a.hurt=1;a.awake=true
- if(byPlayer){s.hit=.136;s.lethal=s.lethal||a.hp<=0}
+ if(byPlayer){s.hit=.164;s.headHit=s.headHit||head;s.lethal=s.lethal||a.hp<=0}
  if(a.hp<=0){
  if(byPlayer){s.kills++;if(head)s.heads++}s.teamKills++
  let o=prints.shift();prints.push(o);o.visible=true;o.position.copy(a.pos);o.position.y+=.025;o.rotation.y=random()*pi;o.scale.set(rnd(.85,1.6),1,rnd(1.2,2.1))
@@ -227,12 +237,12 @@ export function campaign(scene,world,cam,audio,weapon,onResult,onSave=()=>false)
  const rayDir=new V(),strike=new V(),start=new V()
  function shoot(){
  let g=p.guns[p.slot],sg=p.slot===1
- if(!g.ammo){p.wait=.32;if(g.reserve)reload();else audio.play('empty');return}
+ if(!g.ammo)return
  g.ammo--;s.shots++;p.wait=(sg?.79:.104)+Math.max(-.02,p.wait);p.flash=1
  let hit=false,skull=false
  audio.play(sg?'shotgun':'rifle');weapon.fire()
  for(let k=0;k<(sg?10:1);k++){
- let spread=sg?.084-.032*p.aim:(.0035+p.recoil*.014+.012*p.moving)*(1-p.aim*.8)
+ const spread=dispersion(p)
  let phi=random()*pi*2,r=Math.sqrt(random())*spread
  rayDir.set(r*sin(phi),r*cos(phi),-1).normalize().applyQuaternion(cam.quaternion)
  let origin=cam.position,limit=nav.ray(origin,rayDir,60),target=null,head=false
@@ -243,14 +253,17 @@ export function campaign(scene,world,cam,audio,weapon,onResult,onSave=()=>false)
  let hd=sphere(origin,rayDir,hx,m.y+a.base,hz,rad)
  let n=a.kind==='titan'?.608:a.big?.461:.323
  let body=min(sphere(origin,rayDir,m.x,m.y+a.base*.775,m.z,n),sphere(origin,rayDir,m.x,m.y+a.base*.55,m.z,n*.93),sphere(origin,rayDir,m.x,m.y+.484,m.z,n*.9),sphere(origin,rayDir,m.x,m.y+.214,m.z,n*.73))
- if(hd<limit||body<limit){target=a;head=hd<limit;limit=min(hd,body)}
+ if(hd<limit||body<limit){target=a;head=hd<=body;limit=min(hd,body)}
  }
  strike.copy(origin).addScaledVector(rayDir,limit)
  if(target){
  hit=true;skull=skull||head
- damage(target,(sg?23:34)*(head?(target===s.boss?1.92:3.1):1)*(sg?clamp(1.36-limit/24,.35,1):1),true,head)
+ damage(target,(sg?23:34)*(head?(target===s.boss?1.92:3.1):1)*(sg?clamp(1.36-limit/24,.35,1):1),true,head,strike)
  if(!sg||k<5)spray(strike,head?10:5)
- }else if(limit<59&&k<3)spray(strike,4,true)
+ }else if(limit<59&&k<4){
+ impacts.hit(origin,rayDir,strike,limit,k===0)
+ spray(strike,sg?2:4,true)
+ }
  if(k===0&&limit>2&&(sg||s.shots%3===0)){
  start.set(.23,-.18,-.95).applyQuaternion(cam.quaternion).add(origin);tracer(start,strike)}
  }
@@ -259,44 +272,20 @@ export function campaign(scene,world,cam,audio,weapon,onResult,onSave=()=>false)
  for(let a of enemies)if(a.dist<23)a.awake=true
  }
 
- function positionCamera(dt,shake){
- let bob=sin(p.stride*2)*.024*p.moving*shake
- let curb=chapter?0:clamp((abs(p.pos.x)-7.03)*5)*.1
- cam.position.copy(p.pos);cam.position.y+=1.626+bob+curb
- let shock=p.hurt*.015*shake
- cam.rotation.set(p.pitch+shake*p.recoil*(p.slot?.036:.009)+sin(51*s.t)*shock,p.yaw+cos(32*s.t)*shock,sin(p.stride)*.009*p.moving*shake+shock,'YXZ')
- cam.updateMatrixWorld()
- }
  function movePlayer(dt,shake){
- let a=Number(!!input.KeyD)-Number(!!input.KeyA),b=Number(!!input.KeyW)-Number(!!input.KeyS)
- let mag=max(1,hypot(a,b));a/=mag;b/=mag
- p.recoil*=Math.exp(-(p.slot?10:20)*dt);p.flash=max(0,p.flash-dt*15);p.hurt=max(0,p.hurt-1.52*dt)
- p.shove-=dt;p.wait-=dt;p.foot-=dt
- let aim=input.aim&&!p.reload&&!p.heal&&!p.revive?1:0
- let sprint=(input.ShiftLeft||input.ShiftRight)&&!input.fire&&!aim&&!p.heal&&!p.reload&&b>0?1:0
- p.aim+=(aim-p.aim)*min(1,dt*16);p.sprint+=(sprint-p.sprint)*min(1,dt*12)
- let move=!!(a||b),speed=(p.heal||p.revive?1.34:aim?2.54:sprint?6.56:4.26)
- p.moving+=((move?1:0)-p.moving)*min(1,11*dt)
- if(move){
- p.stride+=dt*speed*1.99
- motion.set(a*cos(p.yaw)-b*sin(p.yaw),0,-a*sin(p.yaw)-b*cos(p.yaw)).multiplyScalar(speed*dt)
- nav.step(p.pos,motion.x,motion.z,.344)
- if(p.foot<=0&&p.pos.y<=0){audio.play('step',0,sprint?.85:.52);p.foot=sprint?.274:.385}}
- p.yVel-=13.2*dt;p.pos.y=max(0,p.pos.y+p.yVel*dt);if(!p.pos.y)p.yVel=0
- positionCamera(dt,shake)
+ handling.recover(dt)
+ motion.step(dt,shake)
+ if(s.saveOnLanding&&!p.vault){s.saveOnLanding=false;save()}
  interact(false)
- if(input.KeyE&&option&&allies.includes(option)&&!p.heal){
+ if(input.KeyE&&!input.aim&&!p.vault&&option&&allies.includes(option)&&!p.heal){
  p.revive+=dt/1.68;p.reload=0
  if(p.revive>=1){option.hp=55;option.dead=0;p.revive=0;audio.play('heal');say(option.name+' yeniden ayakta.',1.6)}}
  else p.revive=0
  if(p.heal){
  p.heal+=dt/1.73
  if(p.heal>=1){p.heal=0;p.hp=min(100,p.hp+74);p.kits--;audio.play('pickup')}}
- if(p.reload){
- p.reload+=dt/(p.slot?2.08:1.54)
- if(p.reload>=1){let g=p.guns[p.slot],n=min(g.size-g.ammo,g.reserve);g.ammo+=n;g.reserve-=n;p.reload=0}}
- if((input.fire||input.tap)&&p.wait<=0&&!p.heal&&!p.revive&&!p.reload){shoot();input.tap=false}
- if(!p.guns[p.slot].ammo&&p.wait<0&&!p.reload&&!p.heal)reload()
+ handling.trigger(dt)
+ impacts.tick(dt)
  }
  function place(a,dt){
  a.attack=max(0,a.attack-3.85*dt);a.hurt=max(0,a.hurt-dt*5.1)
@@ -304,7 +293,7 @@ export function campaign(scene,world,cam,audio,weapon,onResult,onSave=()=>false)
  a.pos.y=!chapter&&abs(a.pos.x)>7.21?.1:0
  a.shadow.position.copy(a.pos);a.shadow.position.y+=.022;a.shadow.visible=a.dist<34
  a.model.visible=a.dist<49;a.model.children[0].castShadow=a.dist<21&&a.hp>0
- if(a.model.visible)updateActor(a.model,s.t,a.speed,a.attack,a.hurt,clamp(a.dead),audio.mouth(a.name))
+ if(a.model.visible)updateActor(a.model,s.t,a.speed,a.attack,a.hurt,clamp(a.dead),audio.mouth(a.name),a.hitSide,a.hitHeight)
  }
  function face(a,dx,dz,dt){
  let theta=atan2(dx,dz)-a.model.rotation.y
@@ -439,7 +428,7 @@ export function campaign(scene,world,cam,audio,weapon,onResult,onSave=()=>false)
  if(s.done)return
  s.t+=dt;s.saved=Math.sign(s.saved)*max(0,abs(s.saved)-dt);s.hintTime-=dt;s.noticeTime-=dt
  if(queue.length&&!audio.speaking)say(...queue.shift())
- s.hit-=dt;if(s.hit<=0)s.lethal=false
+ s.hit-=dt;if(s.hit<=0)s.lethal=s.headHit=false
  s.nextThunder-=dt;s.lightning=max(0,s.lightning-dt*3.5)
  if(!chapter&&s.nextThunder<=0){s.lightning=1;audio.play('thunder',.15,.53);s.nextThunder=rnd(15,29)}
  movePlayer(dt,shake)

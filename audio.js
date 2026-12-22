@@ -48,6 +48,16 @@ function createSynth(SR) {
       this.noise(t+.01, .06, .36*g, 950*factor);
     }
 
+    // A strip of rough metal: broad friction with irregular, short contacts.
+    scrape(t,d,g,f) {
+      this.noise(t,d,g,f,.85,d*.29,2.6);
+      this.noise(t,d,g*.57,f*2,1.6,d*.43,3.1);
+      for(let j=0;j<12;j++){
+        const a=t+d*(j+random())/12;
+        this.noise(a,.009,g*(.3+.64*random()),f*(1.2+random()),2,.0005);
+      }
+    }
+
     bell(t, f, g, d) {
       this.ring(t, d, g, f, f, .008);
       this.ring(t, d*.85, g*.37, f*2.004);
@@ -113,28 +123,123 @@ function createSynth(SR) {
   }
 
   function shot(kind) {
-    const heavy = kind==='shotgun', distant = kind==='ally';
-    const s = new Clip(heavy ? 1.23 : distant ? .58 : .87);
-    const shift = heavy ? .72 : distant ? .86 : 1;
-    // Bolt, gas blast, barrel, and a pair of early building reflections.
-    s.latch(0, .44, 1.18);
-    for (const [t,g,k] of [[0,1,1],[.009,.42,1.1],[.064,.19,.72],[.119,.12,.61]]) {
-      s.noise(t, .047, g*(distant ? .34 : 1.04), 3600*shift*k, .58, .00012);
-      s.noise(t, .18/shift, .94*g, 790*shift*k, .83, .00031);
-      s.noise(t, .29/shift, .77*g, 209*shift*k, .94);
-      s.ring(t, .19/shift, 1.27*g, 272*shift, 93*shift, .0005, .044);
-      s.ring(t+.005, .31/shift, .87*g, 133*shift, 65*shift);
+    const heavy=kind==='shotgun', distant=kind==='ally';
+    const s=new Clip(heavy ? 1.04 : distant ? .48 : .64);
+    const f=(heavy?.74:distant?.87:1)*(.96+.08*random());
+    // Breech, pressure wave and muzzle crack. A rifle is much drier at the ear.
+    if(!distant)s.latch(0,.32,1.14);
+    s.noise(.001,heavy?.087:.032,distant?.32:1.17,3940*f,.71,.00013);
+    s.noise(.002,heavy?.169:.093,1.19,1210*f,.76,.00036);
+    s.ring(.002,.137/f,1.28,359*f,104*f,.00034,.051);
+    s.noise(.003,heavy?.44:.235,1.06,237*f,.87,.0013);
+    s.ring(.005,heavy?.43:.225,heavy?1.12:.83,149*f,68*f,.002,.14);
+    for(let i=0;i<5;i++){
+      const t=.006+(.004+random()*.004)*i;
+      s.noise(t,.052,.51/(1+i*.34),f*(640+random()*2300),1.2,.0003);
     }
-    s.noise(.023, .72/shift, .17, 350*shift, 1.05, .026);
-    s.noise(.03, .58/shift, .09, 1650*shift, .9, .022);
-    s.latch(heavy ? .37 : .049, heavy ? .22 : .10, .95);
-    if (heavy) {
-      s.noise(.38,.16,.16,1800,1.05,.031);
-      s.latch(.518,.34,.69);
-      s.latch(.542,.24,1.08);
-      s.ring(.52,.12,.25,212,131);
+    // Scatter the initial reflections so consecutive shots don't phase-lock.
+    for(let i=0;i<7;i++){
+      const t=.029+i*.019+random()*.012, g=.19/(1+i*.32);
+      s.noise(t,.247/f,g,520*f,.79,.004);
+      s.noise(t,.128/f,.64*g,1520*f,.82,.002);
     }
-    return s.finish(distant ? .35 : heavy ? .91 : .8, heavy ? 1.26 : 1.06);
+    if(heavy){
+      s.noise(.032,.94,.26,190,.97,.027);
+      s.noise(.018,.62,.15,730,1.32,.012);
+      // The pump is triggered independently by the weapon animation.
+    }else if(!distant){
+      s.latch(.031,.21,.78);
+      s.latch(.062,.19,1.17);
+      s.ring(.066,.136,.061,3556,3511);
+      s.noise(.032,.54,.129,372,1.1,.023);
+    }
+    return s.finish(distant?.35:heavy?.89:.78,heavy?1.22:1.07);
+  }
+
+  function handling(type){
+    const s=new Clip(type==='pump'?.43:type==='land'?.51:type==='selector'?.114:.31);
+    switch(type){
+      case 'land':
+        for(const t of [0,.061]){
+          s.ring(t,.283,.37,199,62,.002,.107);
+          s.noise(t,.317,.41,141,.74,.008);
+          s.noise(t,.14,.19,660,.68,.006);
+        }
+        s.scrape(.051,.221,.093,1570);
+        s.latch(.112,.12,.67);
+        s.latch(.16,.071,1.18);
+        break;
+      case 'gear':
+        s.noise(0,.216,.075,552,.66,.056);
+        s.scrape(.017,.178,.071,1360);
+        s.latch(.085,.089,.67);
+        s.latch(.139,.059,1.21);
+        break;
+      case 'magout':
+        s.latch(0,.27,1.14);
+        s.scrape(.019,.164,.134,1300);
+        s.ring(.063,.141,.139,432,319);
+        s.latch(.126,.26,.66);
+        s.noise(.152,.137,.117,533,.88,.009);
+        break;
+      case 'magin':
+        s.scrape(0,.089,.12,934);
+        s.latch(.065,.387,.71);
+        s.ring(.066,.161,.317,243,133);
+        s.noise(.069,.143,.29,383,.97);
+        s.latch(.092,.212,1.21);
+        s.latch(.117,.109,1.06);
+        break;
+      case 'bolt':
+        s.latch(0,.224,1.23);
+        s.scrape(.013,.073,.19,2270);
+        s.latch(.064,.46,.81);
+        s.ring(.065,.107,.234,406,253);
+        s.latch(.085,.23,1.37);
+        s.ring(.09,.132,.061,3040,2958);
+        break;
+      case 'shell':
+        s.noise(0,.127,.127,821,1.06,.026);
+        s.scrape(.027,.12,.107,2260);
+        s.latch(.107,.218,1.24);
+        s.ring(.11,.086,.094,3640,3648);
+        s.latch(.144,.343,.78);
+        s.ring(.149,.139,.17,491,314);
+        break;
+      case 'pump':
+        s.latch(0,.25,.85);
+        s.scrape(.016,.118,.198,1730);
+        s.latch(.115,.387,.61);
+        s.ring(.116,.134,.242,343,187);
+        s.latch(.143,.17,1.28);
+        s.scrape(.18,.132,.202,1270);
+        s.latch(.297,.468,.75);
+        s.ring(.299,.127,.27,317,158);
+        s.latch(.313,.271,1.08);
+        break;
+      case 'switch':
+        s.noise(0,.22,.139,523,.76,.063);
+        s.scrape(.036,.192,.09,1807);
+        s.latch(.143,.236,.59);
+        s.latch(.194,.161,1.01);
+        s.ring(.192,.116,.146,349,173);
+        break;
+      case 'selector':
+        s.latch(0,.26,1.16);
+        s.latch(.029,.16,.94);
+        break;
+      case 'impact':
+        s.noise(0,.104,.47,1350,.88,.00031);
+        s.noise(.001,.172,.27,286,1.12);
+        s.ring(.003,.082,.23,1380,760);
+        for(let i=0;i<13;i++){
+          const t=.009+random()**2*.21;
+          s.noise(t,.023,.159*random(),2640+random()*2400,1.16);
+          s.ring(t,.036,.124*random(),3520,1030+random()*2000);
+        }
+        break;
+    }
+    return s.finish(type==='impact'?.59:.78);
   }
 
   function weather(type) {
@@ -230,7 +335,10 @@ function createSynth(SR) {
 
   function effect(type) {
     switch (type) {
-      case 'rifle': case 'shotgun': case 'ally': return shot(type);
+      case 'rifle': case 'rifleB': case 'rifleC': case 'shotgun': case 'ally': return shot(type);
+      case 'land': case 'gear': case 'magout': case 'magin': case 'bolt':
+      case 'shell': case 'pump': case 'switch': case 'selector': case 'impact':
+        return handling(type);
       case 'rain': case 'thunder': return weather(type);
       case 'drone': case 'pulse': return ambience(type);
       case 'horde': case 'win': case 'lose': return cue(type);
@@ -318,13 +426,24 @@ function createSynth(SR) {
 
 const effect = createSynth(RATE);
 const intervals = {ally:.032, growl:.24, scream:.33, step:.107, hurt:.08,
+  land:.15, gear:.1, magout:.14, magin:.14, bolt:.09, shell:.14, pump:.24,
+  switch:.1, selector:.08, impact:.049,
   hit:.034, head:.041, empty:.14, thunder:3, rifle:.033, shotgun:.16, horde:1.2};
 const fixedPitch = new Set(['win','lose','pickup','heal','horde','reload']);
 const loops = new Set(['rain','drone','pulse']);
+const shots = ['rifle','rifleB','rifleC'];
+// Left/right early arrivals, filtered return level, high cut and feedback.
+const spaces = [
+  [.093,.157,.109,2210,.19], // waterfront
+  [.039,.067,.17,3150,.46],  // platform
+  [.022,.047,.141,3940,.37], // hospital
+  [.126,.193,.064,1760,.12]  // headland
+];
 
 export class Soundscape {
   constructor() {
     this.samples = new Map();this.location=0;this.rainFX=[];
+    this.returns=[];this.shotIndex=0;
     this.last = Object.create(null);
     this.voiceCount = 0;
     this.dubLevel=.9;
@@ -345,7 +464,14 @@ export class Soundscape {
       const c=this.ctx;
       this.master=c.createGain();
       this.master.gain.value=this.volume;
-      this.master.connect(c.destination);
+      // Only shave the rare coincident peaks of a voice and several shots.
+      const pad=c.createGain(), ceiling=c.createWaveShaper();
+      pad.gain.value=.5;
+      ceiling.curve=Float32Array.from({length:4097},(_,i)=>{
+        const v=i/1024-2, a=Math.abs(v);
+        return a<.84?v:Math.sign(v)*(.84+.14*Math.tanh((a-.84)/.14));
+      });
+      this.master.connect(pad).connect(ceiling).connect(c.destination);
       this.dub=c.createGain();
       this.dub.gain.value=this.dubLevel;
       this.dub.connect(this.master);
@@ -366,16 +492,17 @@ export class Soundscape {
       this.intensity=c.createGain();
       this.intensity.gain.value=this.threat;
       this.intensity.connect(this.mix);
-      // Two quiet filtered returns suggest reflections from opposing facades.
-      for(const [delay, pan] of [[.093,-.83],[.153,.72]]) {
-        const tap=c.createDelay(1), filter=c.createBiquadFilter(), gain=c.createGain();
-        const speaker=c.createStereoPanner();
-        tap.delayTime.value=delay;
-        filter.type='lowpass'; filter.frequency.value=2400;
-        gain.gain.value=.104; speaker.pan.value=pan;
+      // Two shared reflection paths, never instantiated per shot.
+      for(const pan of [-.83,.72]) {
+        const tap=c.createDelay(.25), filter=c.createBiquadFilter(), gain=c.createGain();
+        const speaker=c.createStereoPanner(), send=c.createGain();
+        filter.type='lowpass';filter.Q.value=-3;
+        speaker.pan.value=pan;
         this.events.connect(tap).connect(filter).connect(gain).connect(speaker).connect(this.mix);
-        gain.connect(tap);
+        filter.connect(send).connect(tap);
+        this.returns.push({tap,filter,gain,send});
       }
+      this.setLocation(this.location);
       this._prepare();
     }
     this.pause(false);
@@ -396,6 +523,7 @@ export class Soundscape {
     // The game can play any sound immediately, even while others are rendering.
     const c=this.ctx;
     const queue=['rifle','rain','step','ally','hit','growl','shotgun','head','hurt','reload',
+                 'rifleB','rifleC','land','gear','magout','magin','bolt','shell','pump','switch','selector','impact',
                  'scream','thunder','horde','drone','pulse','win','lose','pickup','heal','empty','click'];
     const warm=(rendered)=>{
       if(c.state==='closed') return;
@@ -522,6 +650,13 @@ export class Soundscape {
   setLocation(n){
     this.location=n
     for(let g of this.rainFX)g.gain.setTargetAtTime([.79,.11,.055,.25][n],this.ctx.currentTime,.28)
+    const room=spaces[n]||spaces[0];
+    this.returns.forEach(({tap,gain,filter,send},i)=>{
+      tap.delayTime.value=room[i];
+      gain.gain.value=room[2];
+      filter.frequency.value=room[3];
+      send.gain.value=room[4];
+    });
   }
   radio(){
     if(!this.ctx||this.paused)return
@@ -572,7 +707,8 @@ export class Soundscape {
     if(this.voiceCount>36 && !['rifle','shotgun','hurt','win','lose','horde'].includes(type)) return;
     const now=c.currentTime;
     if(now-this.last[type]<(intervals[type] || .02)) return;
-    const buf=this._buffer(type);
+    const clip=type==='rifle'?shots[this.shotIndex++%shots.length]:type;
+    const buf=this._buffer(clip);
     if(!buf) return;
     this.last[type]=now;
     const source=c.createBufferSource(), pos=c.createStereoPanner(), gain=c.createGain();
